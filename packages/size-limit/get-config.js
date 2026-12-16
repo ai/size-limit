@@ -292,7 +292,7 @@ export default async function getConfig(plugins, process, args, pkg) {
       } else {
         check.sizeLimit = parseBytes(check.limit)
       }
-      if (check.timeLimit && !plugins.has('time')) {
+      if (typeof check.timeLimit !== 'undefined' && !plugins.has('time')) {
         throw new SizeLimitError('timeWithoutPlugin')
       }
     }

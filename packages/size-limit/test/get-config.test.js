@@ -484,6 +484,17 @@ it('normalizes time limits', async () => {
   })
 })
 
+it.each(['0 ms', '0 s'])('requires the time plugin for a %s limit', async limit => {
+  await expect(check('file', ['--limit', limit, 'a.js'])).rejects.toThrow(
+    'Add *@size-limit/time* plugin to use time limit'
+  )
+})
+
+it('preserves a zero time limit when the time plugin is installed', async () => {
+  let config = await check('time', ['--limit', '0 ms'])
+  expect(config.checks.map(i => i.timeLimit)).toEqual([0, 0, 0, 0])
+})
+
 it('normalizes import', async () => {
   expect(await check('integration-esm')).toEqual({
     checks: [
