@@ -51,11 +51,11 @@ function isStringArrayOrUndefined(value) {
 }
 
 function endsWithMs(value) {
-  return / ?ms/i.test(value)
+  return /(?:^|\d)\s*ms\s*$/i.test(value)
 }
 
 function endsWithS(value) {
-  return / ?s/i.test(value)
+  return /(?:^|\d)\s*s\s*$/i.test(value)
 }
 
 function checkChecks(plugins, checks) {
@@ -291,6 +291,17 @@ export default async function getConfig(plugins, process, args, pkg) {
         check.timeLimit = parseFloat(check.limit)
       } else {
         check.sizeLimit = parseBytes(check.limit)
+      }
+      let parsedLimit =
+        typeof check.timeLimit !== 'undefined'
+          ? check.timeLimit
+          : check.sizeLimit
+      if (
+        typeof parsedLimit !== 'number' ||
+        Number.isNaN(parsedLimit) ||
+        parsedLimit < 0
+      ) {
+        throw new SizeLimitError('invalidLimit', check.limit)
       }
       if (check.timeLimit && !plugins.has('time')) {
         throw new SizeLimitError('timeWithoutPlugin')

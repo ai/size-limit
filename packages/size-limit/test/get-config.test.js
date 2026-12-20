@@ -484,6 +484,18 @@ it('normalizes time limits', async () => {
   })
 })
 
+it('rejects invalid limits instead of misreading them as time', async () => {
+  await expect(
+    check('file', ['--limit', '10 apples', 'a.js'])
+  ).rejects.toThrow('Invalid *limit* value *10 apples*')
+  await expect(check('file', ['--limit', 'ms', 'a.js'])).rejects.toThrow(
+    'Invalid *limit* value *ms*'
+  )
+  await expect(check('file', ['--limit', '-5 kB', 'a.js'])).rejects.toThrow(
+    'Invalid *limit* value *-5 kB*'
+  )
+})
+
 it('normalizes import', async () => {
   expect(await check('integration-esm')).toEqual({
     checks: [
