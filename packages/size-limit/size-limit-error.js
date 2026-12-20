@@ -27,6 +27,9 @@ const MESSAGES = {
   entryNotString: () =>
     'The *entry* in Size Limit config ' +
     'must be *a string* or *an array of strings*',
+  invalidLimit: limit =>
+    `Invalid *limit* value *${limit}* in Size Limit config. ` +
+    'Use a size like *"10 kB"* or a time like *"1 s"*.',
   missedPlugin: mod => `Add *@size-limit/${mod}* plugin to Size Limit`,
   multiPluginlessConfig: (opt, ...mods) =>
     `Config option *${opt}* needs ${pluginList(mods)} plugin`,
