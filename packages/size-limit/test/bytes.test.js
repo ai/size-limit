@@ -10,6 +10,10 @@ it('formats bytes with metric units', () => {
   expect(formatBytes(102400)).toBe('102.4 kB')
   expect(formatBytes(1234567)).toBe('1.23 MB')
   expect(formatBytes(-102400)).toBe('-102.4 kB')
+  expect(formatBytes(999994)).toBe('999.99 kB')
+  expect(formatBytes(999995)).toBe('1 MB')
+  expect(formatBytes(999999)).toBe('1 MB')
+  expect(formatBytes(-999999)).toBe('-1 MB')
 })
 
 it('parses metric and IEC units', () => {

@@ -6,7 +6,14 @@ export function formatBytes(size) {
   while (Math.abs(size) >= 1000 ** (power + 1) && power < UNITS.length - 1) {
     power += 1
   }
-  return parseFloat((size / 1000 ** power).toFixed(2)) + ' ' + UNITS[power]
+  let value = parseFloat((size / 1000 ** power).toFixed(2))
+  // Rounding can push the value up to the next unit, like 999999 bytes
+  // becoming 1000 kB instead of 1 MB
+  if (Math.abs(value) >= 1000 && power < UNITS.length - 1) {
+    power += 1
+    value = parseFloat((size / 1000 ** power).toFixed(2))
+  }
+  return value + ' ' + UNITS[power]
 }
 
 export function parseBytes(value) {
