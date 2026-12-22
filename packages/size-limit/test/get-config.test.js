@@ -155,6 +155,21 @@ it('uses the root entry of exports without main field', async () => {
   })
 })
 
+it('uses the first resolvable entry of an exports fallback array', async () => {
+  expect(await check('exports-array')).toEqual({
+    checks: [
+      {
+        files: [fixture('exports-array', 'lib', 'index.js')],
+        limit: '1 kB',
+        name: 'index',
+        sizeLimit: 1000
+      }
+    ],
+    configPath: 'package.json',
+    cwd: fixture('exports-array')
+  })
+})
+
 it('overrides limit by CLI arg', async () => {
   expect(await check('simple', ['--limit', '10 kB'])).toEqual({
     checks: [
@@ -482,6 +497,18 @@ it('normalizes time limits', async () => {
     configPath: 'package.json',
     cwd: fixture('time')
   })
+})
+
+it('rejects invalid limits instead of misreading them as time', async () => {
+  await expect(
+    check('file', ['--limit', '10 apples', 'a.js'])
+  ).rejects.toThrow('Invalid *limit* value *10 apples*')
+  await expect(check('file', ['--limit', 'ms', 'a.js'])).rejects.toThrow(
+    'Invalid *limit* value *ms*'
+  )
+  await expect(check('file', ['--limit', '-5 kB', 'a.js'])).rejects.toThrow(
+    'Invalid *limit* value *-5 kB*'
+  )
 })
 
 it('normalizes import', async () => {

@@ -1,0 +1,24 @@
+{
+  "name": "exports-array",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": [
+      null,
+      {
+        "browser": "./lib/browser.js"
+      },
+      "./lib/index.js"
+    ]
+  },
+  "devDependencies": {
+    "@size-limit/file": ">= 0.0.0",
+    "size-limit": ">= 0.0.0"
+  },
+  "size-limit": [
+    {
+      "name": "index",
+      "limit": "1 kB"
+    }
+  ]
+}

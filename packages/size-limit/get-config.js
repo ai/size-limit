@@ -51,11 +51,11 @@ function isStringArrayOrUndefined(value) {
 }
 
 function endsWithMs(value) {
-  return / ?ms/i.test(value)
+  return /(?:^|\d)\s*ms\s*$/i.test(value)
 }
 
 function endsWithS(value) {
-  return / ?s/i.test(value)
+  return /(?:^|\d)\s*s\s*$/i.test(value)
 }
 
 function checkChecks(plugins, checks) {
@@ -104,6 +104,15 @@ function toAbsolute(file, cwd) {
 // `require` order
 function exportsEntry(exports) {
   if (typeof exports === 'string') return exports
+  if (Array.isArray(exports)) {
+    // Node tries each fallback entry in order, skipping `null` and
+    // entries that do not resolve to a path
+    for (let entry of exports) {
+      let resolved = exportsEntry(entry)
+      if (resolved) return resolved
+    }
+    return undefined
+  }
   if (typeof exports !== 'object' || exports === null) return undefined
   if ('.' in exports) return exportsEntry(exports['.'])
   for (let condition of ['import', 'default', 'require']) {
@@ -291,6 +300,17 @@ export default async function getConfig(plugins, process, args, pkg) {
         check.timeLimit = parseFloat(check.limit)
       } else {
         check.sizeLimit = parseBytes(check.limit)
+      }
+      let parsedLimit =
+        typeof check.timeLimit !== 'undefined'
+          ? check.timeLimit
+          : check.sizeLimit
+      if (
+        typeof parsedLimit !== 'number' ||
+        Number.isNaN(parsedLimit) ||
+        parsedLimit < 0
+      ) {
+        throw new SizeLimitError('invalidLimit', check.limit)
       }
       if (check.timeLimit && !plugins.has('time')) {
         throw new SizeLimitError('timeWithoutPlugin')
