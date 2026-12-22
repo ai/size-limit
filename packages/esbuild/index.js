@@ -20,33 +20,29 @@ const ESBUILD_EMPTY_PROJECT_IMPORT_IGNORE_GZIP = 182
 const ESBUILD_EMPTY_PROJECT_IMPORT_IGNORE_BROTLI = 182
 
 function getFiles(buildResult, check) {
-  let entries = {}
-  let outputs = buildResult.metafile.outputs
+  // Keep outputs by their full path: outputs in different directories
+  // can share a basename, and keying by basename would drop all but one
+  let outputs = Object.keys(buildResult.metafile.outputs).map(key => ({
+    name: parse(key).name,
+    path: resolve(key)
+  }))
 
-  for (let key in outputs) {
-    let outputEntryName = parse(key).base
-    outputs[outputEntryName] = outputs[key]
-    outputs[outputEntryName].path = resolve(key)
-    delete outputs[key]
+  if (!check.entry) {
+    return outputs.map(({ path }) => path)
   }
 
-  if (check.entry) {
-    for (let entry of check.entry) {
-      let matches = Object.keys(outputs).filter(
-        key => parse(key).name === entry
-      )
-      if (matches.length === 0) {
-        throw new SizeLimitError('unknownEntry', entry)
-      }
-      for (let match of matches) {
-        entries[match] = outputs[match]
-      }
+  let entries = new Set()
+  for (let entry of check.entry) {
+    let matches = outputs.filter(({ name }) => name === entry)
+    if (matches.length === 0) {
+      throw new SizeLimitError('unknownEntry', entry)
     }
-  } else {
-    entries = outputs
+    for (let { path } of matches) {
+      entries.add(path)
+    }
   }
 
-  return Object.values(entries).map(({ path }) => path)
+  return [...entries]
 }
 
 async function isDirNotEmpty(dir) {
