@@ -191,6 +191,23 @@ it('throws on missed file plugin', async () => {
   }
 })
 
+it('counts outputs with the same basename in different directories', async () => {
+  let config = {
+    checks: [
+      {
+        brotli: false,
+        files: [fixture('cjs/small.js'), fixture('esm/small.js')]
+      }
+    ]
+  }
+  await run(config)
+  expect(config.checks[0].bundles).toEqual([
+    join(config.checks[0].esbuildOutfile, 'cjs', 'small.js'),
+    join(config.checks[0].esbuildOutfile, 'esm', 'small.js')
+  ])
+  expect(config.checks[0].size).toBe(200)
+})
+
 it('supports --save-bundle', async () => {
   let config = {
     checks: [{ files: [fixture('cjs/small.js')] }],
