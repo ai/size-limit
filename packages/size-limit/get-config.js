@@ -105,8 +105,6 @@ function toAbsolute(file, cwd) {
 function exportsEntry(exports) {
   if (typeof exports === 'string') return exports
   if (Array.isArray(exports)) {
-    // Node tries each fallback entry in order, skipping `null` and
-    // entries that do not resolve to a path
     for (let entry of exports) {
       let resolved = exportsEntry(entry)
       if (resolved) return resolved
