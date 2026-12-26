@@ -104,6 +104,13 @@ function toAbsolute(file, cwd) {
 // `require` order
 function exportsEntry(exports) {
   if (typeof exports === 'string') return exports
+  if (Array.isArray(exports)) {
+    for (let entry of exports) {
+      let resolved = exportsEntry(entry)
+      if (resolved) return resolved
+    }
+    return undefined
+  }
   if (typeof exports !== 'object' || exports === null) return undefined
   if ('.' in exports) return exportsEntry(exports['.'])
   for (let condition of ['import', 'default', 'require']) {
