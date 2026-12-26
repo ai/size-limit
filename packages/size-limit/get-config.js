@@ -332,15 +332,30 @@ export default async function getConfig(plugins, process, args, pkg) {
     }
     if (check.time) {
       let { latency, networkSpeed } = check.time
-      if (latency) {
-        if (endsWithMs(latency)) {
-          check.time.latency = parseFloat(latency) / 1000
-        } else {
-          check.time.latency = parseFloat(latency) || 0
+      if (typeof latency !== 'undefined') {
+        let match =
+          typeof latency === 'string' &&
+          /^\s*(\d+(?:\.\d+)?)\s*(ms|s)?\s*$/i.exec(latency)
+        let value = match
+          ? parseFloat(match[1]) / (match[2]?.toLowerCase() === 'ms' ? 1000 : 1)
+          : latency
+        if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+          throw new SizeLimitError('invalidLatency', latency)
         }
+        check.time.latency = value
       }
-      if (networkSpeed) {
-        check.time.networkSpeed = parseBytes(networkSpeed)
+      if (typeof networkSpeed !== 'undefined') {
+        let value = parseBytes(
+          typeof networkSpeed === 'string' ? networkSpeed.trim() : networkSpeed
+        )
+        if (
+          typeof value !== 'number' ||
+          !Number.isFinite(value) ||
+          value <= 0
+        ) {
+          throw new SizeLimitError('invalidNetworkSpeed', networkSpeed)
+        }
+        check.time.networkSpeed = value
       }
     }
   }

@@ -565,6 +565,15 @@ it('normalizes latency option for time plugin', async () => {
   })
 })
 
+it('rejects invalid latency and networkSpeed instead of misreading them', async () => {
+  await expect(check('time-invalid-latency')).rejects.toThrow(
+    'Invalid *latency* value *1 min*'
+  )
+  await expect(check('time-invalid-network-speed')).rejects.toThrow(
+    'Invalid *networkSpeed* value *5 MB/s*'
+  )
+})
+
 it('takes config from CLI config argument', async () => {
   let cwd = 'config-file-from-arg'
   let configPath = 'src/configs/my-size-limit.config.js'

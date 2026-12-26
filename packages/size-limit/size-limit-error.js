@@ -27,9 +27,15 @@ const MESSAGES = {
   entryNotString: () =>
     'The *entry* in Size Limit config ' +
     'must be *a string* or *an array of strings*',
+  invalidLatency: latency =>
+    `Invalid *latency* value *${latency}* in Size Limit config. ` +
+    'Use a time like *"800 ms"* or *"2 s"*.',
   invalidLimit: limit =>
     `Invalid *limit* value *${limit}* in Size Limit config. ` +
     'Use a size like *"10 kB"* or a time like *"1 s"*.',
+  invalidNetworkSpeed: networkSpeed =>
+    `Invalid *networkSpeed* value *${networkSpeed}* in Size Limit config. ` +
+    'Use a size like *"5 MB"* for the speed per second.',
   missedPlugin: mod => `Add *@size-limit/${mod}* plugin to Size Limit`,
   multiPluginlessConfig: (opt, ...mods) =>
     `Config option *${opt}* needs ${pluginList(mods)} plugin`,
